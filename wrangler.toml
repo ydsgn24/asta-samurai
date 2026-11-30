@@ -1,0 +1,7 @@
+name = "asta-samurai"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "SITE_KV"
+id = "98271dba3235448c980d74ff321ea23d"
