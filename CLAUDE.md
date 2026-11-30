@@ -1,0 +1,36 @@
+# Шляхи Самурая — Asta Academy
+
+Інтерактивна сторінка 15 курсів («самураїв») Asta Academy + адмінка. Основний сайт asta.academy — на Weblium; ця сторінка — окремо на Cloudflare Pages (піддомен, напр. samurai.asta.academy, CNAME у Namecheap → asta-samurai.pages.dev).
+
+## Структура
+- `index.html` — уся сторінка (CSS + JS всередині). Дані бере з `data/courses.js`.
+- `data/courses.js` — `window.SITE_DATA = { bundle, courses[15] }`: тексти, ціни (€), посилання кнопок. Поля курсу: `t` назва, `hl` скільки слів підсвітити, `h` тривалість, `price`, `url` посилання кнопки, `closed`+`soon` (кнопка закрита → текст), `d` підзаголовок, `note`, `p`[5] програма, `f`[2–4] для кого, `r` результат (порожньо = блок схований), `how`[4], `offline`, `gold`.
+- `admin.html` — адмінка (форма по кожному Шляху + бандл). `login.html` — сторінка входу.
+- `functions/_middleware.js` — Cloudflare Pages Functions: вхід в адмінку (cookie, секрет `ADMIN_PASSWORD`), `/api/save` → KV, віддає `/data/courses.js` з KV.
+- `img/` — `sN.webp` (повна) і `sN-s.webp` (легка) для кожного самурая; `clan.webp`/`clan-s.webp` — загальне фото (м'які краї вже «запечені» в картинку).
+- `wrangler.toml` — проєкт `asta-samurai`, KV binding `SITE_KV`. `build.sh` → `dist/`.
+
+## ⚠️ Головне правило про дані
+Живий сайт читає тексти й посилання з **Cloudflare KV** (ключ `site_data`), а НЕ з файлу `data/courses.js`, щойно в адмінці хоч раз натиснули «Зберегти».
+Щоб змінити тексти/ціни/посилання через код:
+1. `./tools/pull-data.sh` — спочатку стягнути живі дані (інакше перезапишеш правки клієнта з адмінки).
+2. Відредагувати `data/courses.js`.
+3. `./tools/push-data.sh` — відправити на сайт (одразу видно).
+Простіше — змінювати через адмінку `/admin`.
+
+## Деплой (зміни в коді/дизайні/картинках)
+```sh
+./build.sh && npx wrangler pages deploy dist --project-name asta-samurai --branch main --commit-dirty=true
+```
+Перед першим деплоєм: `npx wrangler login` (акаунт Cloudflare власника, ray@asta.academy). Перевір `npx wrangler whoami`, що це правильний акаунт.
+Деплой не чіпає дані в KV.
+
+## Секрети (не комітити, не писати в код)
+- `ADMIN_PASSWORD` — пароль адмінки: `npx wrangler pages secret put ADMIN_PASSWORD --project-name asta-samurai`. Зміна пароля скидає всі входи.
+
+## Правила
+- Мова інтерфейсу — українська. Валюта — €, формат `15 €`.
+- №11 — офлайн: не входить у бандл; бандл рахує знижку від суми записів автоматично.
+- Нові картинки самурая: прозорий PNG → обрізати по вмісту → `sN.webp` (висота 960, quality 60) і `sN-s.webp` (висота 560); після заміни перерахувати `FEET` в `index.html` (центр ніг по X) — інакше номер не між ніг.
+- Safari: не використовувати CSS-маски на великих картинках і `loading="lazy"` під масками — фото зникають.
+- Перевіряти мобайл (≤860px) і десктоп після змін.
