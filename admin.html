@@ -87,7 +87,6 @@ h3{grid-column:1/-1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
   <h1>Шляхи Самурая <span>· адмінка</span></h1>
   <a class="btn" href="/" target="_blank" rel="noopener">Відкрити сайт ↗</a>
   <a class="btn" href="/api/logout" title="Вийти з адмінки">Вийти</a>
-  <button class="btn" id="dlBtn" title="Резервна копія даних">⤓ Файл</button>
   <button class="btn primary" id="saveBtn"><span class="dot"></span>Зберегти на сайт</button>
 </header>
 
@@ -181,9 +180,6 @@ function select(k){
       ${field("hl","Скільки перших слів назви підсвітити зеленим",c.hl,{type:"number",min:1,maxv:4})}
       ${field("price","Ціна, €",c.price,{type:"number",min:0})}
       ${field("h","Тривалість",c.h,{ph:"6+ год",max:10})}
-      <div class="f"><label><span>Тип</span></label><div class="checks" style="padding-top:10px">
-        <label class="check"><input type="checkbox" data-key="offline" ${c.offline?"checked":""}> Ексклюзивно офлайн</label>
-        <label class="check"><input type="checkbox" data-key="gold" ${c.gold?"checked":""}> Золоте світіння</label></div></div>
       <h3>Детальний екран</h3>
       ${field("d","Підзаголовок",c.d,{area:true,max:180,full:true})}
       ${field("note","Примітка дрібним текстом (необов'язково)",c.note,{area:true,rows:2,max:160,full:true})}
@@ -221,8 +217,8 @@ async function save(){
   try{
     const r = await fetch(SAVE_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(DATA), credentials: "same-origin" });
     if (r.status === 404 || r.status === 405)
-      throw new Error("збереження запрацює після переїзду сайту на Cloudflare. Зараз можна завантажити файл кнопкою «⤓ Файл».");
-    if (r.status === 401) throw new Error("сесія закінчилась. Скачайте зміни кнопкою «⤓ Файл», потім оновіть сторінку і увійдіть знову.");
+      throw new Error("збереження працює лише на сайті в Cloudflare.");
+    if (r.status === 401) throw new Error("сесія закінчилась. Скопіюйте важливі зміни, оновіть сторінку і увійдіть знову.");
     if (!r.ok) throw new Error(await r.text() || ("помилка " + r.status));
     setDirty(false); renderSide();
     toast("✓ Збережено. Зміни вже на сайті — оновіть його сторінку.", "ok");
@@ -230,11 +226,6 @@ async function save(){
   finally{ btn.disabled = false; btn.lastChild.textContent = "Зберегти на сайт"; }
 }
 $("saveBtn").onclick = save;
-$("dlBtn").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([serialize()], { type: "text/javascript" }));
-  a.download = "courses.js"; a.click(); URL.revokeObjectURL(a.href);
-};
 
 addEventListener("keydown", e => { if ((e.metaKey||e.ctrlKey) && e.key === "s"){ e.preventDefault(); save(); } });
 
