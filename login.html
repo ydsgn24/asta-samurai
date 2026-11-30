@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Вхід · Шляхи Самурая</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f0c;--ink:#eef3ee;--muted:#93a297;--lime:#c3dd95;--red:#ff8a8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:grid;place-items:center;padding:20px;font-family:"Onest",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(70% 60% at 50% 100%,rgba(40,170,70,.32),transparent 65%),radial-gradient(120% 90% at 50% 75%,#0f2a18 0%,#0d1a12 35%,var(--bg) 70%);overflow:hidden}
+.ring{position:fixed;left:50%;bottom:-38vh;width:140vmax;height:60vh;transform:translateX(-50%);border-radius:50%;border:1px solid rgba(120,220,140,.14);
+  box-shadow:inset 0 2px 0 rgba(160,240,170,.15),0 0 120px rgba(60,200,90,.12);pointer-events:none}
+.card{position:relative;width:min(400px,100%);padding:40px 32px 30px;border-radius:28px;text-align:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.015) 45%),rgba(12,24,16,.62);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 40px 80px -30px rgba(0,0,0,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  animation:in .7s cubic-bezier(.22,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(195,221,149,.55),transparent 35%,transparent 65%,rgba(63,212,106,.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.helm{width:64px;height:64px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,#16883a,#4fa553);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 12px 30px -8px rgba(60,200,90,.6)}
+.kick{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+h1{font-family:"Inter",sans-serif;font-weight:800;text-transform:uppercase;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+h1 span{display:block;background:linear-gradient(90deg,#7fdc63,var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;margin:12px 0 26px}
+.field{position:relative;text-align:left}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 8px 4px}
+.field input{width:100%;height:54px;padding:0 52px 0 18px;border-radius:16px;font:inherit;font-size:16px;color:var(--ink);
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:rgba(195,221,149,.7);box-shadow:0 0 0 4px rgba(195,221,149,.12)}
+.eye{position:absolute;right:8px;bottom:7px;width:40px;height:40px;border-radius:12px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.eye:hover{color:#fff;background:rgba(255,255,255,.06)}
+.err{min-height:20px;margin:10px 4px 0;font-size:13px;color:var(--red);text-align:left;opacity:0;transition:opacity .2s}
+.err.show{opacity:1}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.go{margin-top:10px;width:100%;height:54px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;font-size:16px;color:#fff;
+  background:linear-gradient(90deg,#16883a 0%,#5fb35a 55%,var(--lime) 100%);text-shadow:0 1px 2px rgba(0,0,0,.25);
+  box-shadow:0 12px 30px -10px rgba(60,190,90,.65);transition:transform .2s,filter .2s}
+.go:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.go:disabled{opacity:.6;transform:none}
+.back{display:inline-block;margin-top:20px;color:var(--muted);font-size:13px;text-decoration:none}
+.back:hover{color:#fff}
+</style>
+</head>
+<body>
+<div class="ring" aria-hidden="true"></div>
+<form class="card" method="post" action="/api/login" id="f">
+  <div class="helm"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.3 2h5.4v2.4c2.5.8 4.3 3 4.6 5.7L22.6 15h-4c-.7 3.3-3.4 6-6.6 6s-5.9-2.7-6.6-6h-4l3.3-4.9c.3-2.7 2.1-4.9 4.6-5.7zM6.6 10.3h10.8v.8H6.6zM8.4 12.6l2.6.7-.2.9-2.6-.7zM15.6 12.6l-2.6.7.2.9 2.6-.7z"/></svg></div>
+  <div class="kick">Asta Academy · адмінка</div>
+  <h1><span>Шляхи</span>самураїв</h1>
+  <p class="sub">Введіть пароль, щоб редагувати Шляхи</p>
+  <div class="field">
+    <label for="pw">Пароль</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+    <button class="eye" type="button" id="eye" aria-label="Показати пароль"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <p class="err" id="err">Невірний пароль. Спробуйте ще раз.</p>
+  <button class="go" type="submit" id="go">Увійти</button>
+  <a class="back" href="/">← Повернутися на сайт</a>
+</form>
+<script>
+const pw = document.getElementById("pw");
+document.getElementById("eye").onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; pw.focus(); };
+if (new URLSearchParams(location.search).has("e")){
+  document.getElementById("err").classList.add("show");
+  document.getElementById("f").classList.add("shake");
+  history.replaceState(null, "", location.pathname);
+}
+document.getElementById("f").addEventListener("submit", () => { const b = document.getElementById("go"); b.disabled = true; b.textContent = "Входжу…"; });
+</script>
+</body>
+</html>

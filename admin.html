@@ -85,7 +85,8 @@ h3{grid-column:1/-1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
 <body>
 <header class="top">
   <h1>Шляхи Самурая <span>· адмінка</span></h1>
-  <a class="btn" href="./" target="_blank" rel="noopener">Відкрити сайт ↗</a>
+  <a class="btn" href="/" target="_blank" rel="noopener">Відкрити сайт ↗</a>
+  <a class="btn" href="/api/logout" title="Вийти з адмінки">Вийти</a>
   <button class="btn" id="dlBtn" title="Резервна копія даних">⤓ Файл</button>
   <button class="btn primary" id="saveBtn"><span class="dot"></span>Зберегти на сайт</button>
 </header>
@@ -133,7 +134,7 @@ function renderSide(){
   let html = `<button class="item ${sel==="b"?"on":""}" data-k="b"><span class="ic">⚔</span><span><b>БАНДЛ</b><span>Весь клан</span><small class="${!b.url||b.url==="#"?"warn":""}">${b.price} € · ${!b.url||b.url==="#"?"немає посилання":"посилання ✓"}</small></span></button><div class="sep"></div>`;
   DATA.courses.forEach((c,i)=>{
     const noUrl = !c.url || c.url === "#";
-    html += `<button class="item ${sel===i?"on":""}" data-k="${i}"><img src="img/s${i+1}-s.webp" alt=""><span><b>№${pad(i+1)}${c.offline?" · офлайн":""}</b><span>${esc(c.t)}</span><small class="${noUrl?"warn":""}">${c.price} € · ${noUrl?"немає посилання":"посилання ✓"}</small></span></button>`;
+    html += `<button class="item ${sel===i?"on":""}" data-k="${i}"><img src="img/s${i+1}-s.webp" alt=""><span><b>№${pad(i+1)}${c.offline?" · офлайн":""}</b><span>${esc(c.t)}</span><small class="${noUrl&&!c.closed?"warn":""}">${c.price} € · ${c.closed?"кнопка закрита":noUrl?"немає посилання":"посилання ✓"}</small></span></button>`;
   });
   s.innerHTML = html;
 }
@@ -174,6 +175,8 @@ function select(k){
     m.innerHTML = `<h2>№${pad(k+1)} · ${esc(c.t)}</h2><p class="sub">Зміни видно на сайті після «Зберегти на сайт».<a href="./#${k+1}-details" target="_blank" rel="noopener">Відкрити цей Шлях на сайті ↗</a></p>
       <div class="grid">
       ${linkBlock(c.url, c.offline ? "Записатися" : "Купити")}
+      <div class="f full"><label class="check"><input type="checkbox" data-key="closed" ${c.closed?"checked":""}> Кнопка закрита — показати текст замість кнопки</label></div>
+      ${field("soon","Текст замість кнопки",c.soon||"Скоро оголосимо дату старту",{max:45,full:true,hint:"Видно лише коли «Кнопка закрита» увімкнено. Коли з'явиться дата — зніміть галочку і вставте посилання."})}
       ${field("t","Назва",c.t,{max:45,full:true})}
       ${field("hl","Скільки перших слів назви підсвітити зеленим",c.hl,{type:"number",min:1,maxv:4})}
       ${field("price","Ціна, €",c.price,{type:"number",min:0})}
@@ -219,7 +222,7 @@ async function save(){
     const r = await fetch(SAVE_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(DATA), credentials: "same-origin" });
     if (r.status === 404 || r.status === 405)
       throw new Error("збереження запрацює після переїзду сайту на Cloudflare. Зараз можна завантажити файл кнопкою «⤓ Файл».");
-    if (r.status === 401) throw new Error("невірний пароль — оновіть сторінку і введіть знову");
+    if (r.status === 401) throw new Error("сесія закінчилась. Скачайте зміни кнопкою «⤓ Файл», потім оновіть сторінку і увійдіть знову.");
     if (!r.ok) throw new Error(await r.text() || ("помилка " + r.status));
     setDirty(false); renderSide();
     toast("✓ Збережено. Зміни вже на сайті — оновіть його сторінку.", "ok");

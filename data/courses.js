@@ -335,7 +335,9 @@ window.SITE_DATA = {
    "url": "#",
    "note": "",
    "gold": false,
-   "hl": 1
+   "hl": 1,
+   "closed": true,
+   "soon": "Скоро оголосимо дату старту"
   },
   {
    "t": "Темна сторона ІТ",

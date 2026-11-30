@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist
-cp index.html admin.html dist/
+cp index.html admin.html login.html dist/
 cp -R img data dist/

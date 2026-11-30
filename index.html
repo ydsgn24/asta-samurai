@@ -564,6 +564,10 @@ img::selection,.stage *::selection,.ring *::selection{background:transparent}
 @keyframes discGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 0 18px rgba(62,224,110,.45),0 8px 20px -6px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 34px rgba(62,224,110,.85),0 8px 20px -6px rgba(0,0,0,.5)}}
 /* сенсорні екрани: без підказок-назв над самураями (hover «залипає» при скролі) */
 @media (hover:none),(max-width:860px){ .sam .tag{display:none!important} }
+/* кнопка закрита — плашка «скоро» */
+.soon{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 20px;border-radius:999px;text-align:center;font-weight:600;font-size:15.5px;
+  color:#f3dfa4;border:1.5px dashed rgba(216,179,90,.6);background:rgba(216,179,90,.08)}
+.soon i{font-style:normal}
 </style>
 </head>
 <body>
@@ -698,6 +702,7 @@ img::selection,.stage *::selection,.ring *::selection{background:transparent}
         <div class="stat"><small>Формат</small><strong id="dFormat"></strong></div>
       </div>
       <div class="price"><small>Вартість</small><strong id="dPrice"></strong></div>
+      <div class="soon" id="dSoon" hidden></div>
       <a class="btn" id="dBuy" href="#" target="_blank" rel="noopener"></a>
       <form class="wl" id="wl" hidden>
         <input id="wlIn" type="text" inputmode="email" placeholder="Email або @telegram" required aria-label="Email або Telegram">
@@ -962,6 +967,7 @@ function fillDetail(i){
   const img = $("dImg");
   img.src = c.img; img.alt = c.t; img.style.setProperty("--k", c.k); dl.style.setProperty("--k", c.k);
   img.style.transform = `translateX(${((0.5 - FEET[i][1])*100).toFixed(1)}%)`;
+  setTimeout(()=>applyClosed(c), 0);
   $("dHours").textContent = c.h;
   $("dFormat").textContent = c.offline ? "Офлайн-воркшоп" : "Відеозапис";
   const pr = $("dPrice"); pr.className = ""; pr.style.cssText = "";
@@ -970,7 +976,14 @@ function fillDetail(i){
   if (c.offline){ pr.textContent = money(c.price); buy.textContent=`Записатися за ${money(c.price)}`; buy.className="btn gold"; $("dNote").textContent="Ексклюзивно офлайн. Запису немає, у бандл не входить."; }
   else { pr.textContent = money(c.price); buy.textContent=`Купити за ${money(c.price)}`; $("dNote").textContent="Доступ до запису назавжди"; }
 }
-function buy_reset(){ $("wl").hidden = true; $("wlOk").hidden = true; $("dBuy").hidden = false; }
+function buy_reset(){ $("wl").hidden = true; $("wlOk").hidden = true; $("dBuy").hidden = false; $("dSoon").hidden = true; }
+// кнопка закрита в адмінці → замість неї текст (напр. «Скоро оголосимо дату старту»)
+function applyClosed(c){
+  if (!c.closed) return;
+  $("dBuy").hidden = true;
+  $("dSoon").hidden = false;
+  $("dSoon").innerHTML = `<i>⏳</i>${(c.soon || "Скоро оголосимо дату старту").replace(/[<>&]/g,"")}`;
+}
 $("dBuy").addEventListener("click", e=>{
   if (!COURSES[active].offline || COURSES[active].price) return;
   e.preventDefault(); $("dBuy").hidden = true; $("wl").hidden = false; $("wlIn").focus();
