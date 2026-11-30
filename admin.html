@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Адмінка · Шляхи Самурая</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f0c;--panel:#101a14;--panel2:#15231a;--line:rgba(255,255,255,.09);--ink:#eef3ee;--muted:#93a297;--green:#1f8f3e;--lime:#c3dd95;--gold:#d8b35a;--red:#ff7a7a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Onest",system-ui,sans-serif;font-size:14px;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--lime)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 24px;background:rgba(10,15,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top h1{font-size:16px;font-weight:600;margin-right:auto}
+.top h1 span{color:var(--muted);font-weight:400}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .2s,opacity .2s}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.primary{background:linear-gradient(90deg,#16883a,#4fa553);border-color:transparent;color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:none}
+.dirty .dot{display:inline-block}
+.wrap{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 69px)}
+.side{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:calc(100vh - 69px);position:sticky;top:69px}
+.item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;text-align:left;border:1px solid transparent;transition:background .15s}
+.item:hover{background:rgba(255,255,255,.04)}
+.item.on{background:var(--panel2);border-color:rgba(195,221,149,.3)}
+.item img{width:34px;height:48px;object-fit:contain;flex:none}
+.item .ic{width:34px;height:48px;display:grid;place-items:center;flex:none;font-size:20px}
+.item b{display:block;font-size:12px;color:var(--lime);font-weight:600}
+.item span{display:block;font-size:13.5px;line-height:1.25}
+.item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.item small.warn{color:var(--gold)}
+.sep{height:1px;background:var(--line);margin:8px 4px}
+.main{padding:28px 32px 80px;max-width:920px}
+.main h2{font-size:24px;font-weight:600;margin-bottom:4px}
+.main .sub{color:var(--muted);margin-bottom:24px}
+.sub a{margin-left:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+.f label{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.f label .cnt.over{color:var(--red)}
+.f input,.f textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none;transition:border-color .2s}
+.f textarea{resize:vertical;min-height:76px;line-height:1.45}
+.f input:focus,.f textarea:focus{border-color:rgba(195,221,149,.55)}
+.f .hint{font-size:12px;color:var(--muted)}
+.key{grid-column:1/-1;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(31,143,62,.22),rgba(31,143,62,.06));border:1px solid rgba(195,221,149,.35)}
+.key label{color:#fff;font-weight:600;font-size:14px}
+.key .row{display:flex;gap:8px}
+.key .row input{flex:1}
+.key .row a{white-space:nowrap}
+.list{display:grid;gap:8px}
+.list input{background:var(--panel)}
+.checks{display:flex;gap:20px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:#3fa556}
+h3{grid-column:1/-1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px;padding-top:18px;border-top:1px solid var(--line)}
+.toast{position:fixed;right:24px;bottom:24px;max-width:420px;padding:14px 18px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 20px 50px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;line-height:1.45}
+.toast.show{opacity:1;transform:none}
+.toast.ok{border-color:rgba(195,221,149,.5)}
+.toast.err{border-color:rgba(255,122,122,.6)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.modal .box{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:14px}
+.modal h4{font-size:18px}
+.modal ol{padding-left:20px;display:grid;gap:6px;color:#d6e0d8;line-height:1.45}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end}
+.empty{color:var(--muted);padding:40px 0}
+@media (max-width:820px){
+  .wrap{grid-template-columns:1fr}
+  .side{position:static;max-height:none;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .item{flex:none;width:210px}
+  .main{padding:20px 16px 80px}
+  .grid{grid-template-columns:1fr}
+  .top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Шляхи Самурая <span>· адмінка</span></h1>
+  <button class="btn" id="tokenBtn">🔑 Ключ GitHub</button>
+  <a class="btn" href="./" target="_blank" rel="noopener">Відкрити сайт ↗</a>
+  <button class="btn" id="dlBtn" title="Резервна копія даних">⤓ Файл</button>
+  <button class="btn primary" id="saveBtn"><span class="dot"></span>Зберегти на сайт</button>
+</header>
+
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <main class="main" id="main"><p class="empty">Завантаження даних…</p></main>
+</div>
+
+<div class="modal" id="tokenModal">
+  <div class="box">
+    <h4>Ключ доступу до GitHub</h4>
+    <p style="color:var(--muted);line-height:1.5">Потрібен один раз, щоб кнопка «Зберегти на сайт» могла оновлювати дані. Ключ зберігається лише у цьому браузері.</p>
+    <ol>
+      <li>Відкрийте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a> (під акаунтом із доступом до репозиторію <b>ydsgn24/asta-samurai</b>).</li>
+      <li><b>Repository access</b> → Only select repositories → <b>asta-samurai</b>.</li>
+      <li><b>Permissions → Repository → Contents</b>: Read and write.</li>
+      <li>Натисніть <b>Generate token</b>, скопіюйте і вставте нижче.</li>
+    </ol>
+    <div class="f"><input id="tokenIn" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="actions">
+      <button class="btn" id="tokenForget">Забути ключ</button>
+      <button class="btn" id="tokenClose">Скасувати</button>
+      <button class="btn primary" id="tokenSave">Зберегти ключ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const REPO = "ydsgn24/asta-samurai", BRANCH = "main", PATH = "data/courses.js";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+let DATA = null, sel = "b", dirty = false;
+
+function toast(msg, kind = ""){
+  const t = $("toast"); t.className = "toast show " + kind; t.innerHTML = msg;
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.className = "toast", kind === "err" ? 7000 : 3500);
+}
+function setDirty(v){ dirty = v; document.body.classList.toggle("dirty", v); }
+addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- data ---------- */
+function parseData(src){
+  const json = src.slice(src.indexOf("=") + 1).trim().replace(/;\s*$/, "");
+  return JSON.parse(json);
+}
+function serialize(){
+  return "/* Дані сайту «Шляхи Самурая». Редагуйте через admin.html */\nwindow.SITE_DATA = " + JSON.stringify(DATA, null, 1) + ";\n";
+}
+async function load(){
+  try{
+    const r = await fetch(PATH + "?v=" + Date.now(), { cache: "no-store" });
+    DATA = parseData(await r.text());
+    renderSide(); select("b");
+  }catch(e){ $("main").innerHTML = `<p class="empty">Не вдалося завантажити ${PATH}: ${e.message}</p>`; }
+}
+
+/* ---------- sidebar ---------- */
+function renderSide(){
+  const s = $("side");
+  const b = DATA.bundle;
+  let html = `<button class="item ${sel==="b"?"on":""}" data-k="b"><span class="ic">⚔</span><span><b>БАНДЛ</b><span>Весь клан</span><small class="${!b.url||b.url==="#"?"warn":""}">${b.price} € · ${!b.url||b.url==="#"?"немає посилання":"посилання ✓"}</small></span></button><div class="sep"></div>`;
+  DATA.courses.forEach((c,i)=>{
+    const noUrl = !c.url || c.url === "#";
+    html += `<button class="item ${sel===i?"on":""}" data-k="${i}"><img src="img/s${i+1}-s.webp" alt=""><span><b>№${pad(i+1)}${c.offline?" · офлайн":""}</b><span>${esc(c.t)}</span><small class="${noUrl?"warn":""}">${c.price} € · ${noUrl?"немає посилання":"посилання ✓"}</small></span></button>`;
+  });
+  s.innerHTML = html;
+}
+$("side").addEventListener("click", e => { const it = e.target.closest(".item"); if (it) select(it.dataset.k === "b" ? "b" : +it.dataset.k); });
+function esc(t){ return String(t ?? "").replace(/[&<>"]/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[m])); }
+
+/* ---------- editor ---------- */
+function field(key, label, val, opts = {}){
+  const max = opts.max ? `<span class="cnt" data-max="${opts.max}">${String(val||"").length}/${opts.max}</span>` : "";
+  const ctl = opts.area
+    ? `<textarea data-key="${key}" rows="${opts.rows||3}">${esc(val)}</textarea>`
+    : `<input data-key="${key}" type="${opts.type||"text"}" value="${esc(val)}" ${opts.min!=null?`min="${opts.min}"`:""} ${opts.maxv!=null?`max="${opts.maxv}"`:""} placeholder="${opts.ph||""}">`;
+  return `<div class="f ${opts.full?"full":""}"><label><span>${label}</span>${max}</label>${ctl}${opts.hint?`<span class="hint">${opts.hint}</span>`:""}</div>`;
+}
+function listField(key, label, arr, n, max){
+  let html = `<div class="f full"><label><span>${label}</span></label><div class="list">`;
+  for (let k=0;k<n;k++) html += `<input data-key="${key}" data-idx="${k}" value="${esc(arr[k]||"")}" maxlength="${max+20}" placeholder="${k+1}">`;
+  return html + `</div></div>`;
+}
+function linkBlock(val, what){
+  return `<div class="key f"><label>🔗 Посилання на кнопку «${what}»</label>
+    <div class="row"><input data-key="url" type="url" value="${esc(val==="#"?"":val)}" placeholder="https://…">
+    <a class="btn" id="testLink" href="${esc(val)}" target="_blank" rel="noopener">Перевірити ↗</a></div>
+    <span class="hint">Куди веде кнопка оплати. Порожнє поле — кнопка нікуди не веде.</span></div>`;
+}
+function select(k){
+  sel = k; renderSide();
+  const m = $("main");
+  if (k === "b"){
+    const b = DATA.bundle;
+    m.innerHTML = `<h2>Бандл «Весь клан»</h2><p class="sub">Пакет усіх Шляхів у записі (офлайн-воркшопи не входять). Знижка рахується автоматично від суми цін записів.</p>
+      <div class="grid">${linkBlock(b.url, "Забрати всіх")}
+      ${field("price","Ціна бандла, €",b.price,{type:"number",min:0})}
+      <div class="f"><label><span>Сума всіх записів окремо</span></label><input disabled value="${sumRecords()} € → знижка −${Math.round((1-b.price/sumRecords())*100)}%"></div>
+      ${field("text","Опис на екрані пакета",b.text,{area:true,rows:4,max:260,full:true})}</div>`;
+  } else {
+    const c = DATA.courses[k];
+    m.innerHTML = `<h2>№${pad(k+1)} · ${esc(c.t)}</h2><p class="sub">Зміни видно на сайті після «Зберегти на сайт».<a href="./#${k+1}-details" target="_blank" rel="noopener">Відкрити цей Шлях на сайті ↗</a></p>
+      <div class="grid">
+      ${linkBlock(c.url, c.offline ? "Записатися" : "Купити")}
+      ${field("t","Назва",c.t,{max:45,full:true})}
+      ${field("hl","Скільки перших слів назви підсвітити зеленим",c.hl,{type:"number",min:1,maxv:4})}
+      ${field("price","Ціна, €",c.price,{type:"number",min:0})}
+      ${field("h","Тривалість",c.h,{ph:"6+ год",max:10})}
+      <div class="f"><label><span>Тип</span></label><div class="checks" style="padding-top:10px">
+        <label class="check"><input type="checkbox" data-key="offline" ${c.offline?"checked":""}> Ексклюзивно офлайн</label>
+        <label class="check"><input type="checkbox" data-key="gold" ${c.gold?"checked":""}> Золоте світіння</label></div></div>
+      <h3>Детальний екран</h3>
+      ${field("d","Підзаголовок",c.d,{area:true,max:180,full:true})}
+      ${field("note","Примітка дрібним текстом (необов'язково)",c.note,{area:true,rows:2,max:160,full:true})}
+      ${listField("p","Програма — рівно 5 пунктів, по 3–5 слів",c.p,5,45)}
+      ${listField("f","Для кого — 2–4 теги (порожні не показуються)",c.f,4,30)}
+      ${field("r","Результат (порожньо — блок приховано)",c.r,{area:true,rows:2,max:160,full:true})}
+      ${listField("how","Як проходить — 4 плашки по 2–3 слова",c.how,4,28)}
+      </div>`;
+  }
+  m.querySelectorAll(".cnt").forEach(updCount);
+}
+function sumRecords(){ return DATA.courses.filter(c=>!c.offline).reduce((a,c)=>a+(+c.price||0),0); }
+function updCount(cnt){
+  const inp = cnt.closest(".f").querySelector("input,textarea"), max = +cnt.dataset.max, n = inp.value.length;
+  cnt.textContent = `${n}/${max}`; cnt.classList.toggle("over", n > max);
+}
+$("main").addEventListener("input", e => {
+  const el = e.target, key = el.dataset.key; if (!key) return;
+  const obj = sel === "b" ? DATA.bundle : DATA.courses[sel];
+  let v = el.type === "checkbox" ? el.checked : el.value;
+  if (el.type === "number") v = v === "" ? 0 : +v;
+  if (key === "url") { v = v.trim() || "#"; const t = $("testLink"); if (t) t.href = v; }
+  if (el.dataset.idx != null){
+    const arr = (obj[key] || []).slice(); arr[+el.dataset.idx] = v;
+    obj[key] = key === "f" ? arr.filter((x,i)=>x || i < arr.length) : arr;
+  } else obj[key] = v;
+  const cnt = el.closest(".f")?.querySelector(".cnt"); if (cnt) updCount(cnt);
+  setDirty(true); renderSide();
+});
+
+/* ---------- save to GitHub ---------- */
+const getToken = () => { try{ return localStorage.getItem("asta-gh-token") || ""; }catch(_){ return ""; } };
+function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
+async function save(){
+  const token = getToken(); if (!token){ openToken(); return; }
+  // прибрати порожні теги «Для кого»
+  DATA.courses.forEach(c => { c.f = (c.f||[]).map(x=>String(x).trim()).filter(Boolean); });
+  const btn = $("saveBtn"); btn.disabled = true; btn.lastChild.textContent = "Зберігаю…";
+  const H = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" };
+  try{
+    const cur = await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}?ref=${BRANCH}`, { headers: H });
+    if (!cur.ok) throw new Error(cur.status === 401 ? "ключ недійсний" : cur.status === 404 ? "немає доступу до репозиторію" : "GitHub " + cur.status);
+    const { sha } = await cur.json();
+    const put = await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}`, { method: "PUT", headers: H,
+      body: JSON.stringify({ message: "Адмінка: оновлено дані Шляхів", content: b64(serialize()), sha, branch: BRANCH }) });
+    if (!put.ok) throw new Error(put.status === 403 ? "ключ без права запису (Contents: Read and write)" : put.status === 409 ? "файл змінився — оновіть сторінку" : "GitHub " + put.status);
+    setDirty(false); renderSide();
+    toast("✓ Збережено. Сайт оновиться за 1–2 хвилини.", "ok");
+  }catch(e){ toast("Не вдалося зберегти: " + e.message, "err"); }
+  finally{ btn.disabled = false; btn.lastChild.textContent = "Зберегти на сайт"; }
+}
+$("saveBtn").onclick = save;
+$("dlBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([serialize()], { type: "text/javascript" }));
+  a.download = "courses.js"; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ---------- token modal ---------- */
+function openToken(){ $("tokenIn").value = getToken(); $("tokenModal").classList.add("open"); $("tokenIn").focus(); }
+$("tokenBtn").onclick = openToken;
+$("tokenClose").onclick = () => $("tokenModal").classList.remove("open");
+$("tokenSave").onclick = () => { try{ localStorage.setItem("asta-gh-token", $("tokenIn").value.trim()); }catch(_){}; $("tokenModal").classList.remove("open"); toast("Ключ збережено в цьому браузері.", "ok"); };
+$("tokenForget").onclick = () => { try{ localStorage.removeItem("asta-gh-token"); }catch(_){}; $("tokenIn").value = ""; toast("Ключ видалено з браузера."); };
+addEventListener("keydown", e => { if ((e.metaKey||e.ctrlKey) && e.key === "s"){ e.preventDefault(); save(); } });
+
+load();
+</script>
+</body>
+</html>
