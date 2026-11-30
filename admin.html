@@ -85,7 +85,6 @@ h3{grid-column:1/-1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
 <body>
 <header class="top">
   <h1>Шляхи Самурая <span>· адмінка</span></h1>
-  <button class="btn" id="tokenBtn">🔑 Ключ GitHub</button>
   <a class="btn" href="./" target="_blank" rel="noopener">Відкрити сайт ↗</a>
   <button class="btn" id="dlBtn" title="Резервна копія даних">⤓ Файл</button>
   <button class="btn primary" id="saveBtn"><span class="dot"></span>Зберегти на сайт</button>
@@ -96,29 +95,10 @@ h3{grid-column:1/-1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
   <main class="main" id="main"><p class="empty">Завантаження даних…</p></main>
 </div>
 
-<div class="modal" id="tokenModal">
-  <div class="box">
-    <h4>Ключ доступу до GitHub</h4>
-    <p style="color:var(--muted);line-height:1.5">Потрібен один раз, щоб кнопка «Зберегти на сайт» могла оновлювати дані. Ключ зберігається лише у цьому браузері.</p>
-    <ol>
-      <li>Відкрийте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a> (під акаунтом із доступом до репозиторію <b>ydsgn24/asta-samurai</b>).</li>
-      <li><b>Repository access</b> → Only select repositories → <b>asta-samurai</b>.</li>
-      <li><b>Permissions → Repository → Contents</b>: Read and write.</li>
-      <li>Натисніть <b>Generate token</b>, скопіюйте і вставте нижче.</li>
-    </ol>
-    <div class="f"><input id="tokenIn" type="password" placeholder="github_pat_…" autocomplete="off"></div>
-    <div class="actions">
-      <button class="btn" id="tokenForget">Забути ключ</button>
-      <button class="btn" id="tokenClose">Скасувати</button>
-      <button class="btn primary" id="tokenSave">Зберегти ключ</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-const REPO = "ydsgn24/asta-samurai", BRANCH = "main", PATH = "data/courses.js";
+const PATH = "data/courses.js", SAVE_URL = "api/save";
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
 let DATA = null, sel = "b", dirty = false;
@@ -231,24 +211,18 @@ $("main").addEventListener("input", e => {
   setDirty(true); renderSide();
 });
 
-/* ---------- save to GitHub ---------- */
-const getToken = () => { try{ return localStorage.getItem("asta-gh-token") || ""; }catch(_){ return ""; } };
-function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
+/* ---------- save (Cloudflare: пароль + сховище KV) ---------- */
 async function save(){
-  const token = getToken(); if (!token){ openToken(); return; }
-  // прибрати порожні теги «Для кого»
   DATA.courses.forEach(c => { c.f = (c.f||[]).map(x=>String(x).trim()).filter(Boolean); });
   const btn = $("saveBtn"); btn.disabled = true; btn.lastChild.textContent = "Зберігаю…";
-  const H = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" };
   try{
-    const cur = await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}?ref=${BRANCH}`, { headers: H });
-    if (!cur.ok) throw new Error(cur.status === 401 ? "ключ недійсний" : cur.status === 404 ? "немає доступу до репозиторію" : "GitHub " + cur.status);
-    const { sha } = await cur.json();
-    const put = await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}`, { method: "PUT", headers: H,
-      body: JSON.stringify({ message: "Адмінка: оновлено дані Шляхів", content: b64(serialize()), sha, branch: BRANCH }) });
-    if (!put.ok) throw new Error(put.status === 403 ? "ключ без права запису (Contents: Read and write)" : put.status === 409 ? "файл змінився — оновіть сторінку" : "GitHub " + put.status);
+    const r = await fetch(SAVE_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(DATA), credentials: "same-origin" });
+    if (r.status === 404 || r.status === 405)
+      throw new Error("збереження запрацює після переїзду сайту на Cloudflare. Зараз можна завантажити файл кнопкою «⤓ Файл».");
+    if (r.status === 401) throw new Error("невірний пароль — оновіть сторінку і введіть знову");
+    if (!r.ok) throw new Error(await r.text() || ("помилка " + r.status));
     setDirty(false); renderSide();
-    toast("✓ Збережено. Сайт оновиться за 1–2 хвилини.", "ok");
+    toast("✓ Збережено. Зміни вже на сайті — оновіть його сторінку.", "ok");
   }catch(e){ toast("Не вдалося зберегти: " + e.message, "err"); }
   finally{ btn.disabled = false; btn.lastChild.textContent = "Зберегти на сайт"; }
 }
@@ -259,12 +233,6 @@ $("dlBtn").onclick = () => {
   a.download = "courses.js"; a.click(); URL.revokeObjectURL(a.href);
 };
 
-/* ---------- token modal ---------- */
-function openToken(){ $("tokenIn").value = getToken(); $("tokenModal").classList.add("open"); $("tokenIn").focus(); }
-$("tokenBtn").onclick = openToken;
-$("tokenClose").onclick = () => $("tokenModal").classList.remove("open");
-$("tokenSave").onclick = () => { try{ localStorage.setItem("asta-gh-token", $("tokenIn").value.trim()); }catch(_){}; $("tokenModal").classList.remove("open"); toast("Ключ збережено в цьому браузері.", "ok"); };
-$("tokenForget").onclick = () => { try{ localStorage.removeItem("asta-gh-token"); }catch(_){}; $("tokenIn").value = ""; toast("Ключ видалено з браузера."); };
 addEventListener("keydown", e => { if ((e.metaKey||e.ctrlKey) && e.key === "s"){ e.preventDefault(); save(); } });
 
 load();
