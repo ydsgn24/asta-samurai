@@ -8,7 +8,10 @@
 - `admin.html` — адмінка (форма по кожному Шляху + бандл). `login.html` — сторінка входу.
 - `functions/_middleware.js` — Cloudflare Pages Functions: вхід в адмінку (cookie, секрет `ADMIN_PASSWORD`), `/api/save` → KV, віддає `/data/courses.js` з KV.
 - `img/` — `sN.webp` (повна) і `sN-s.webp` (легка) для кожного самурая; `clan.webp`/`clan-s.webp` — загальне фото (м'які краї вже «запечені» в картинку).
-- `wrangler.toml` — проєкт `asta-samurai`, KV binding `SITE_KV`. `build.sh` → `dist/`.
+- `wrangler.toml` — проєкт `asta-samurai`, KV binding `SITE_KV`. `build.sh` → `dist/` (новий публічний файл — додати в build.sh).
+- `fonts/` — шрифти Onest та Inter 800 (self-hosted, woff2 cyrillic+latin); @font-face вбудовано в `<head>` index.html. Google Fonts не підключати — блокує CSP.
+- SEO: `robots.txt`, `sitemap.xml`, `img/og.jpg` (1200×630 прев'ю), `favicon.svg`, `apple-touch-icon.png`, мета/OG у `<head>`. Middleware на головній вбудовує дані, список курсів у меню і JSON-LD (Course/ItemList/Product) прямо в HTML з KV — завжди актуально.
+- `_headers` — кеш: fonts 1 рік (immutable), img 7 днів. Замінюючи картинку — зміни ім'я файлу або зачекай.
 
 ## ⚠️ Головне правило про дані
 Живий сайт читає тексти й посилання з **Cloudflare KV** (ключ `site_data`), а НЕ з файлу `data/courses.js`, щойно в адмінці хоч раз натиснули «Зберегти».
@@ -27,6 +30,16 @@
 
 ## Секрети (не комітити, не писати в код)
 - `ADMIN_PASSWORD` — пароль адмінки: `npx wrangler pages secret put ADMIN_PASSWORD --project-name asta-samurai`. Зміна пароля скидає всі входи.
+
+## Безпека (не ламати)
+- CSP у `functions/_middleware.js` (SECURITY): лише власний домен. Новий зовнішній скрипт/шрифт/iframe/API — додати домен у CSP, інакше браузер заблокує.
+- Дані з адмінки чистяться перед виводом (`CLEAN`, `SAFE_URL` в index.html): без `<>`, посилання лише `https://`. Нові поля, що йдуть в innerHTML, — теж через CLEAN.
+- Вхід: cookie (HMAC від пароля), 8 невдалих спроб / 15 хв з IP → блок. Збереження: лише JSON, ≤300 КБ, рівно 15 курсів.
+- `asta-samurai.pages.dev/` → 301 на samurai.asta.academy; адмінка на pages.dev лишається запасним входом.
+
+## Швидкість (перевірено Lighthouse mobile: 98–100 у всіх категоріях)
+- Не повертати `filter: blur` в анімаціях великого тексту і `will-change` на картинках — це давало 690 мс блокування.
+- Перевірка: `npx lighthouse https://samurai.asta.academy/ --only-categories=performance,accessibility,best-practices,seo`.
 
 ## Правила
 - Мова інтерфейсу — українська. Валюта — €, формат `15 €`.

@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Вхід · Шляхи Самурая</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#0a0f0c;--ink:#eef3ee;--muted:#93a297;--lime:#c3dd95;--red:#ff8a8a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -69,7 +68,9 @@ h1 span{display:block;background:linear-gradient(90deg,#7fdc63,var(--lime));-web
 <script>
 const pw = document.getElementById("pw");
 document.getElementById("eye").onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; pw.focus(); };
-if (new URLSearchParams(location.search).has("e")){
+const E = new URLSearchParams(location.search).get("e");
+if (E === "2") document.getElementById("err").textContent = "Забагато спроб. Спробуйте через 15 хвилин.";
+if (E){
   document.getElementById("err").classList.add("show");
   document.getElementById("f").classList.add("shake");
   history.replaceState(null, "", location.pathname);

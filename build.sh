@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist
-cp index.html admin.html login.html dist/
-cp -R img data dist/
+cp index.html admin.html login.html robots.txt sitemap.xml _headers favicon.svg favicon-32.png apple-touch-icon.png dist/
+cp -R img data fonts dist/
