@@ -2,6 +2,13 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WB837HZG');</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Шляхи Самурая — 15 курсів Asta Academy про продукт, комунікацію і кар'єру в ІТ</title>
 <meta name="description" content="Шляхи Самурая від Asta Academy: 15 курсів у записі про запуск продукту, онбординг, комунікацію, переговори, команди, гіпотези й офер в ІТ. Від 5 €, весь клан — 130 € (−29%).">
@@ -605,6 +612,10 @@ img::selection,.stage *::selection,.ring *::selection{background:transparent}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WB837HZG"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="smoke" x="-15%" y="-10%" width="130%" height="120%">
   <feTurbulence type="fractalNoise" baseFrequency="0.010 0.028" numOctaves="2" seed="4" result="n">
     <animate attributeName="baseFrequency" dur="16s" values="0.010 0.028;0.014 0.040;0.010 0.028" repeatCount="indefinite"/>
@@ -771,7 +782,7 @@ img::selection,.stage *::selection,.ring *::selection{background:transparent}
     </div>
     <div class="o-buy">
       <div class="pp"><s id="bOld"></s><strong id="bNew"></strong><span class="o-off"></span></div>
-      <a class="btn pulse" id="bBuy" href="#" target="_blank" rel="noopener">Забрати весь клан</a>
+      <a class="btn pulse" id="bBuy" href="#" target="_blank" rel="noopener" data-path="bundle">Забрати весь клан</a>
       <div class="save" id="bSave"></div>
     </div>
   </div>
@@ -1011,7 +1022,7 @@ function fillDetail(i){
   $("dFormat").textContent = c.offline ? "Офлайн-воркшоп" : "Відеозапис";
   const pr = $("dPrice"); pr.className = ""; pr.style.cssText = "";
   buy_reset();
-  const buy = $("dBuy"); buy.href = c.url; buy.removeAttribute("aria-disabled"); buy.className="btn";
+  const buy = $("dBuy"); buy.href = c.url; buy.dataset.path = String(c.n);   // для GTM: номер Шляху buy.removeAttribute("aria-disabled"); buy.className="btn";
   if (c.offline){ pr.textContent = money(c.price); buy.textContent=`Записатися за ${money(c.price)}`; buy.className="btn gold"; $("dNote").textContent="Ексклюзивно офлайн. Запису немає, у бандл не входить."; }
   else { pr.textContent = money(c.price); buy.textContent=`Купити за ${money(c.price)}`; $("dNote").textContent="Доступ до запису назавжди"; }
 }

@@ -15,12 +15,22 @@ const SECURITY = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
-  "Content-Security-Policy": [
+  "Content-Security-Policy": [                       // суворий — для адмінки й API
     "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'",
     "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
   ].join("; "),
 };
+/* публічні сторінки: дозволено Google Tag Manager і те, що він підвантажує (GA4, Meta Pixel, Cookiebot).
+   Новий сервіс у GTM з іншого домену — додати домен сюди, інакше браузер його заблокує. */
+const TRACKING = "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://*.doubleclick.net https://*.googleadservices.com https://connect.facebook.net https://*.facebook.com https://*.cookiebot.com https://*.cookiebot.eu https://cdn.jsdelivr.net https://unpkg.com";
+const CSP_PUBLIC = [
+  "default-src 'self'", `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${TRACKING}`,
+  `style-src 'self' 'unsafe-inline' ${TRACKING} https://fonts.googleapis.com`,
+  "img-src 'self' data: blob: https:", `font-src 'self' data: https://fonts.gstatic.com`,
+  `connect-src 'self' ${TRACKING}`, `frame-src ${TRACKING}`,
+  "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+].join("; ");
 
 /* ---------- auth ---------- */
 async function token(env) {
@@ -193,7 +203,7 @@ export async function onRequest(context) {
   const res = await next();
   if ((path === "/" || path === "/index.html") && request.method === "GET" && res.ok &&
       (res.headers.get("Content-Type") || "").includes("text/html")) {
-    return withSecurity(await renderHome(context, res));
+    return withSecurity(await renderHome(context, res), { "Content-Security-Policy": CSP_PUBLIC });
   }
   return withSecurity(res, url.hostname.endsWith(".pages.dev") ? { "X-Robots-Tag": "noindex" } : {});
 }

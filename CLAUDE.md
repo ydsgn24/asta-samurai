@@ -32,7 +32,8 @@
 - `ADMIN_PASSWORD` — пароль адмінки: `npx wrangler pages secret put ADMIN_PASSWORD --project-name asta-samurai`. Зміна пароля скидає всі входи.
 
 ## Безпека (не ламати)
-- CSP у `functions/_middleware.js` (SECURITY): лише власний домен. Новий зовнішній скрипт/шрифт/iframe/API — додати домен у CSP, інакше браузер заблокує.
+- CSP у `functions/_middleware.js`: адмінка — лише власний домен (SECURITY); головна — CSP_PUBLIC з доменами трекінгу (TRACKING: GTM, GA4, Meta Pixel, Cookiebot). Новий сервіс у GTM з іншого домену — додати в TRACKING, інакше браузер заблокує.
+- Аналітика: Google Tag Manager GTM-WB837HZG у `<head>` і `<noscript>` після `<body>` index.html (лише публічна сторінка). GA4/Meta/Cookiebot окремо НЕ ставити — вони в GTM. Кнопки покупки мають `data-path` (номер Шляху або `bundle`) для звітів GTM.
 - Дані з адмінки чистяться перед виводом (`CLEAN`, `SAFE_URL` в index.html): без `<>`, посилання лише `https://`. Нові поля, що йдуть в innerHTML, — теж через CLEAN.
 - Вхід: cookie (HMAC від пароля), 8 невдалих спроб / 15 хв з IP → блок. Збереження: лише JSON, ≤300 КБ, рівно 15 курсів.
 - `asta-samurai.pages.dev/` → 301 на samurai.asta.academy; адмінка на pages.dev лишається запасним входом.
